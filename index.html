@@ -1,0 +1,327 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATLAS AI</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #080d18;
+  color: white;
+  font-family: Tahoma, sans-serif;
+}
+
+.app {
+  max-width: 600px;
+  margin: auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  background: #101a2d;
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  border-bottom: 1px solid #17365b;
+}
+
+.avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg,#008cff,#071c45);
+  display: grid;
+  place-items: center;
+  font-size: 25px;
+  box-shadow: 0 0 18px #087bff66;
+}
+
+header h2 {
+  margin: 0;
+  color: #45baff;
+}
+
+header small {
+  color: #8da9c9;
+}
+
+.status {
+  margin-right: auto;
+  color: #37df9a;
+  font-size: 12px;
+}
+
+.welcome {
+  text-align: center;
+  padding: 30px 15px 15px;
+}
+
+.logo {
+  font-size: 45px;
+  margin-bottom: 8px;
+}
+
+.welcome h2 {
+  color: #42baff;
+  margin: 5px;
+}
+
+.welcome p {
+  color: #91a6c1;
+  font-size: 13px;
+}
+
+#chat {
+  flex: 1;
+  padding: 15px;
+  overflow-y: auto;
+}
+
+.message {
+  max-width: 85%;
+  padding: 13px;
+  margin: 12px 0;
+  border-radius: 15px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+
+.bot {
+  background: #14243c;
+  border: 1px solid #1d4771;
+  margin-left: auto;
+}
+
+.user {
+  background: linear-gradient(135deg,#087ed4,#124a9c);
+  margin-right: auto;
+}
+
+.time {
+  display: block;
+  font-size: 10px;
+  color: #9eb7d4;
+  margin-top: 5px;
+}
+
+footer {
+  background: #101a2d;
+  padding: 13px;
+  border-top: 1px solid #17365b;
+  position: sticky;
+  bottom: 0;
+}
+
+.input-area {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+
+input {
+  min-width: 0;
+  flex: 1;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid #24517d;
+  background: #080f1e;
+  color: white;
+  outline: none;
+  font-size: 14px;
+}
+
+button {
+  border: 0;
+  border-radius: 11px;
+  padding: 13px;
+  color: white;
+  background: #087ed4;
+  font-size: 16px;
+}
+
+button:active {
+  opacity: .7;
+}
+
+.clear {
+  display: block;
+  margin: 10px auto 0;
+  background: transparent;
+  color: #829cb9;
+  font-size: 12px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+  <div class="avatar">🤖</div>
+  <div>
+    <h2>ATLAS</h2>
+    <small>دستیار هوشمند شخصی</small>
+  </div>
+  <div class="status">● آنلاین</div>
+</header>
+
+<section class="welcome">
+  <div class="logo">✦</div>
+  <h2>سلام، من اطلس هستم</h2>
+  <p>دستیار شخصی تو؛ آماده کمک کردن</p>
+</section>
+
+<main id="chat">
+  <div class="message bot">
+    سلام رفیق! من ATLAS هستم.
+    چه کاری برایت انجام بدهم؟
+  </div>
+</main>
+
+<footer>
+  <div class="input-area">
+    <button onclick="listen()" title="میکروفون">🎙️</button>
+    <input
+      id="question"
+      placeholder="پیامت را بنویس..."
+      onkeydown="if(event.key==='Enter') sendMessage()"
+    >
+    <button onclick="sendMessage()">➤</button>
+  </div>
+  <button class="clear" onclick="clearChat()">
+    پاک کردن گفت‌وگو
+  </button>
+</footer>
+
+</div>
+
+<script>
+
+function addMessage(text, type) {
+  let chat = document.getElementById("chat");
+  let div = document.createElement("div");
+
+  div.className = "message " + type;
+  div.innerText = text;
+
+  let time = document.createElement("span");
+  time.className = "time";
+  time.innerText = new Date().toLocaleTimeString("fa-IR", {
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+
+  div.appendChild(time);
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function answer(q) {
+
+  let text = q.trim()
+    .replace(/ي/g,"ی")
+    .replace(/ك/g,"ک")
+    .toLowerCase();
+
+  if (text.includes("سلام")) {
+    return "سلام رفیق! خوش آمدی. چطور می‌توانم کمکت کنم؟";
+  }
+
+  if (text.includes("اسم") || text.includes("نام") ||
+      text.includes("کی هستی")) {
+    return "من ATLAS هستم؛ دستیار شخصی تو!";
+  }
+
+  if (text.includes("خوبی")) {
+    return "ممنون رفیق! آماده‌ام به تو کمک کنم.";
+  }
+
+  if (text.includes("ساعت")) {
+    return "ساعت فعلی دستگاه: " +
+      new Date().toLocaleTimeString("fa-IR");
+  }
+
+  if (text.includes("تاریخ")) {
+    return "تاریخ امروز: " +
+      new Date().toLocaleDateString("fa-IR");
+  }
+
+  if (text.includes("تشکر") || text.includes("ممنون")) {
+    return "خواهش می‌کنم رفیق! همیشه آماده کمک هستم.";
+  }
+
+  if (text.includes("خداحافظ")) {
+    return "به امید دیدار! مراقب خودت باش.";
+  }
+
+  if (text.includes("درس")) {
+    return "برای یادگیری آماده‌ام! بگو چه درسی می‌خواهی بخوانی.";
+  }
+
+  if (text.includes("کمک")) {
+    return "حتماً! بگو در چه زمینه‌ای به کمک نیاز داری.";
+  }
+
+  return "این سؤال را هنوز بلد نیستم. باید قابلیت‌های بیشتری به من اضافه کنیم!";
+}
+
+function sendMessage() {
+
+  let input = document.getElementById("question");
+  let q = input.value.trim();
+
+  if (q === "") return;
+
+  addMessage(q, "user");
+  input.value = "";
+
+  setTimeout(function() {
+    addMessage(answer(q), "bot");
+  }, 400);
+}
+
+function clearChat() {
+  document.getElementById("chat").innerHTML = "";
+  addMessage("گفت‌وگوی جدید شروع شد! چه کاری انجام بدهیم؟", "bot");
+}
+
+function listen() {
+
+  let Speech = window.SpeechRecognition ||
+               window.webkitSpeechRecognition;
+
+  if (!Speech) {
+    addMessage("تشخیص صدا در این مرورگر پشتیبانی نمی‌شود.", "bot");
+    return;
+  }
+
+  let recognition = new Speech();
+  recognition.lang = "fa-IR";
+  recognition.start();
+
+  recognition.onresult = function(event) {
+    document.getElementById("question").value =
+      event.results[0][0].transcript;
+  };
+
+  recognition.onerror = function() {
+    addMessage("دسترسی به میکروفون یا تشخیص صدا موفق نشد.", "bot");
+  };
+}
+
+</script>
+
+</body>
+</html>
